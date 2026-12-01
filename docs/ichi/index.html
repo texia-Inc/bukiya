@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1を押さないゲーム</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quick, loud reflex game
+   IDEA the 2012 prototype itself: a beige timer card over a block of pink number keys, rebuilt as a polished handheld toy
+   PICTURE the board of pink keys, which is the whole game and fills the screen under the timer
+   COLOUR kraft ground, pink keys with cherry edges, black numerals, a red timer; sky blue for bonuses
+   TYPE Dela Gothic One for numerals and title + Zen Maru Gothic for text
+   LAYOUT one phone-shaped column: timer card, score strip, the key board; overlays for title and results */
+:root{color-scheme:light dark;--bg:light-dark(#efe2cc,#1d1416);--paper:light-dark(#f8f0e1,#2c2022);--card:light-dark(#e9dcc3,#3a2b2d);--ink:light-dark(#1d1418,#f6ece4);--soft:light-dark(#6d5a50,#c9b4aa);
+  --key:#f2718b;--keyhi:#ff9db0;--keyedge:#b8304e;--num:#1d1418;--red:#e0243f;--sky:#2b8fd6;--gold:#f4b400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1.4px) 0 0/14px 14px;pointer-events:none}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px))}
+#app.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,-1px)}}
+.timer{position:relative;background:var(--card);border-radius:18px;padding:10px 16px 14px;box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--ink) 10%,transparent);text-align:center}
+#time{font:clamp(54px,15vw,84px)/1 "Dela Gothic One",sans-serif;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#time.low{animation:beat .5s infinite}
+@keyframes beat{50%{transform:scale(1.08)}}
+.bar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:6px}
+#tbar{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--red),#ff7a5c);border-radius:6px;transition:width .1s linear}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.strip div{background:var(--paper);border-radius:12px;padding:5px 4px 6px}
+.strip small{display:block;font-size:13px;color:var(--soft);font-weight:700;line-height:1.2}
+.strip b{display:block;font:22px/1.15 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#combo.hot{color:var(--red)}
+.mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font:700 13px "Zen Maru Gothic";cursor:pointer}
+.stage{flex:1;position:relative;display:grid;place-items:center}
+#board{display:grid;gap:8px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--keyedge) 22%,var(--paper))}
+.t{position:relative;border:0;border-radius:14px;background:linear-gradient(var(--keyhi),var(--key) 38%);box-shadow:inset 0 -6px 0 var(--keyedge),0 3px 0 color-mix(in srgb,var(--keyedge) 60%,transparent);color:var(--num);
+  font:calc(var(--s)*0.56)/1 "Dela Gothic One",sans-serif;width:var(--s);height:var(--s);cursor:pointer;padding:0 0 6px;transition:transform .06s}
+.t:active{transform:translateY(2px) scale(.97)}
+.t:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.t.pop{animation:pop .22s}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.t.bad{animation:bad .4s;background:linear-gradient(#ff6b6b,#d01f3a 40%)}
+@keyframes bad{25%{transform:rotate(-7deg) scale(1.08)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+.t.deal{animation:deal .28s backwards}
+@keyframes deal{from{transform:translateY(-14px) scale(.6);opacity:0}}
+.t.wob span{display:inline-block;animation:wob .9s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-8deg) scale(.94)}}
+.t.wob::after{content:"";position:absolute;inset:5px 5px 11px;border-radius:10px;border:2px dashed color-mix(in srgb,var(--num) 35%,transparent)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.float{position:absolute;pointer-events:none;font:26px/1 "Dela Gothic One",sans-serif;color:var(--num);text-shadow:0 2px 0 #fff;animation:up .8s ease-out forwards;white-space:nowrap}
+.float.minus{color:var(--red);font-size:30px;-webkit-text-stroke:5px #fff;paint-order:stroke;text-shadow:none}
+.float.bonus{color:var(--sky);font-size:30px}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);pointer-events:none;font:clamp(30px,9vw,46px)/1.1 "Dela Gothic One",sans-serif;color:#fff;text-align:center;white-space:nowrap;
+  -webkit-text-stroke:2px var(--keyedge);paint-order:stroke;animation:ban .9s ease-out forwards}
+.banner small{display:block;font-size:.5em;color:var(--sky);-webkit-text-stroke:0;text-shadow:0 2px 0 #fff}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.4)}20%{transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+.screen{position:absolute;inset:0;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);z-index:5}
+.sheet{width:min(440px,100%);background:var(--paper);border-radius:24px;padding:24px 22px;box-shadow:0 0 0 3px var(--keyedge),0 10px 0 color-mix(in srgb,var(--keyedge) 50%,transparent)}
+h1{font:clamp(32px,9vw,44px)/1.08 "Dela Gothic One",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{margin:0 0 14px;font-weight:700}
+.rules{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:center;font-size:15px}
+.mini{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font:22px/1 "Dela Gothic One";background:linear-gradient(var(--keyhi),var(--key) 38%);box-shadow:inset 0 -4px 0 var(--keyedge);padding-bottom:4px;color:var(--num)}
+.mini.x{position:relative}.mini.x::after{content:"";position:absolute;inset:-3px;border:3px solid var(--red);border-radius:50%}
+.go{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font:24px/1 "Dela Gothic One",sans-serif;cursor:pointer;box-shadow:0 5px 0 #9c1027}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #9c1027}
+.go:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.ghost{display:block;width:100%;margin-top:10px;min-height:44px;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:14px;background:transparent;color:var(--ink);font:700 16px "Zen Maru Gothic";cursor:pointer}
+.best{margin:12px 0 0;text-align:center;color:var(--soft);font-weight:700;font-size:14px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.res div{background:var(--card);border-radius:12px;padding:8px 10px}
+.res small{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.res b{font:24px/1.2 "Dela Gothic One";font-variant-numeric:tabular-nums}
+.big{grid-column:1/-1;text-align:center}.big b{font-size:52px;color:var(--red)}
+.rank{text-align:center;font-weight:900;font-size:18px;margin:0 0 6px}
+.new{display:inline-block;background:var(--gold);color:#3a2600;border-radius:8px;padding:0 8px;font-size:14px;font-weight:900;margin-left:6px;vertical-align:middle}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:120px/1 "Dela Gothic One";color:var(--red);-webkit-text-stroke:4px #fff;paint-order:stroke;pointer-events:none;z-index:6}
+.credit{margin:14px 0 0;font-size:13px;color:var(--soft);text-align:center}
+@media (prefers-reduced-motion:reduce){#app.shake,.t.pop,.t.bad,.t.deal,.t.wob span,#time.low{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="timer">
+    <div id="time">10.0</div>
+    <div class="bar"><i id="tbar"></i></div>
+    <button class="mute" id="mute" aria-label="音のオンオフ">音 ON</button>
+  </div>
+  <div class="strip">
+    <div><small>スコア</small><b id="score">0</b></div>
+    <div><small>コンボ</small><b id="combo">0</b></div>
+    <div><small>レベル</small><b id="level">1</b></div>
+    <div><small>ベスト</small><b id="best">0</b></div>
+  </div>
+  <div class="stage" id="stage">
+    <div id="board" role="grid" aria-label="数字のキー"></div>
+    <canvas id="fx"></canvas>
+  </div>
+
+  <div class="screen" id="title">
+    <div class="sheet">
+      <h1><em>1</em>を押さない<br>ゲーム</h1>
+      <p class="lead">数字をどんどん押す。でも、1だけは押しちゃダメ。</p>
+      <ul class="rules">
+        <li><span class="mini">7</span><span>押した数字がそのまま点数。押したキーは 1 になる</span></li>
+        <li><span class="mini x">1</span><span>1 を押すと 4 秒減る。コンボも切れる</span></li>
+        <li><span class="mini">1</span><span>全部 1 にすると盤がめくれて時間が増える。速いほどボーナス</span></li>
+      </ul>
+      <button class="go" id="start">スタート</button>
+      <p class="best" id="titleBest"></p>
+      <p class="credit">2012年のプロトタイプ「1を押さないゲーム」をもとに作り直しました</p>
+    </div>
+  </div>
+
+  <div class="screen" id="over" hidden>
+    <div class="sheet">
+      <p class="rank" id="rank"></p>
+      <div class="res">
+        <div class="big"><small>スコア</small><b id="rScore">0</b></div>
+        <div><small>めくった盤</small><b id="rClears">0</b></div>
+        <div><small>最大コンボ</small><b id="rCombo">0</b></div>
+        <div><small>押した 1</small><b id="rMiss">0</b></div>
+        <div><small>ベスト</small><b id="rBest">0</b></div>
+      </div>
+      <button class="go" id="again">もう一回</button>
+      <button class="ghost" id="toTitle">タイトルへ</button>
+    </div>
+  </div>
+  <div id="count" hidden></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const START=10,CAP=30,PENALTY=4;
+// levels: board size, how often a fresh key is already a 1, how many keys keep changing their number
+const LEVELS=[{c:3,r:3,p1:.18,wob:0},{c:3,r:4,p1:.2,wob:0},{c:4,r:4,p1:.22,wob:1},{c:4,r:5,p1:.25,wob:2},{c:5,r:5,p1:.27,wob:3},{c:5,r:6,p1:.3,wob:4}];
+const PER_LEVEL=3;
+let S=null,best=0,sound=true,ac=null,last=0,raf=0;
+try{best=+localStorage.getItem('ichi_best')||0;sound=localStorage.getItem('ichi_sound')!=='0';}catch(e){}
+
+/* ---------- sound: tiny synth blips ---------- */
+function beep(f,d,type,vol,slide){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const sfx={tap:n=>beep(330*Math.pow(2,(n-2)/8),.09,'triangle',.2),miss:()=>{beep(150,.35,'sawtooth',.16,70);beep(110,.35,'square',.08,60);},
+  clear:()=>[0,4,7,12].forEach((k,i)=>setTimeout(()=>beep(523*Math.pow(2,k/12),.14,'square',.09),i*60)),tick:()=>beep(1200,.03,'square',.05),
+  over:()=>[7,4,0,-5].forEach((k,i)=>setTimeout(()=>beep(392*Math.pow(2,k/12),.2,'triangle',.16),i*130)),go:()=>beep(880,.18,'square',.08)};
+function setSound(on){sound=on;$('mute').textContent=on?'音 ON':'音 OFF';try{localStorage.setItem('ichi_sound',on?'1':'0');}catch(e){}}
+$('mute').onclick=()=>setSound(!sound);setSound(sound);
+
+/* ---------- particles on a canvas over the board ---------- */
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[];
+function fitFx(){const r=fx.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);fx.width=r.width*d;fx.height=r.height*d;cx.setTransform(d,0,0,d,0,0);}
+function burst(x,y,n,cols,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||220)*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:.6+Math.random()*.4,t:0,s:4+Math.random()*6,c:cols[i%cols.length],r:Math.random()*6});}}
+function drawFx(dt){cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>(p.t+=dt)<p.life);
+  for(const p of parts){p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*8;cx.globalAlpha=1-p.t/p.life;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);cx.restore();}cx.globalAlpha=1;}
+function floatText(x,y,txt,cls){const e=document.createElement('div');e.className='float '+(cls||'');e.textContent=txt;e.style.left=(x-20)+'px';e.style.top=(y-20)+'px';$('stage').appendChild(e);setTimeout(()=>e.remove(),820);}
+function banner(main,sub){const e=document.createElement('div');e.className='banner';e.textContent=main;if(sub){const s=document.createElement('small');s.textContent=sub;e.appendChild(s);}$('stage').appendChild(e);setTimeout(()=>e.remove(),920);}
+
+/* ---------- the board ---------- */
+const board=$('board');
+function lv(){return LEVELS[Math.min(LEVELS.length-1,S.level-1)];}
+function rnd(p1){return Math.random()<p1?1:2+Math.floor(Math.random()*8);}
+function deal(first){const L=lv(),n=L.c*L.r;let v=[];do{v=Array.from({length:n},()=>rnd(L.p1));}while(v.filter(x=>x>1).length<Math.max(3,Math.ceil(n*.45)));
+  const wob=new Set();while(wob.size<Math.min(L.wob,n-1)){const i=Math.floor(Math.random()*n);if(v[i]>1)wob.add(i);}
+  S.keys=v.map((x,i)=>({v:x,wob:wob.has(i),next:.5+Math.random()*.6}));S.dealt=S.clock;S.locked=.18;S.dealValue=v.filter(x=>x>1).length;
+  board.style.gridTemplateColumns=`repeat(${L.c},auto)`;layout();render(true);}
+function layout(){if(!S)return;const L=lv(),st=$('stage').getBoundingClientRect(),gap=8,pad=20;
+  const s=Math.floor(Math.min((st.width-pad-gap*(L.c-1))/L.c,(st.height-pad-gap*(L.r-1))/L.r,128));board.style.setProperty('--s',s+'px');fitFx();}
+function render(dealing){board.innerHTML='';S.keys.forEach((k,i)=>{const b=document.createElement('button');b.className='t'+(k.wob&&k.v>1?' wob':'')+(dealing?' deal':'');b.dataset.i=i;
+    if(dealing)b.style.animationDelay=(i*.018)+'s';const sp=document.createElement('span');sp.textContent=k.v;b.appendChild(sp);b.setAttribute('aria-label',String(k.v));board.appendChild(b);});}
+function keyEl(i){return board.children[i];}
+function centre(el){const a=el.getBoundingClientRect(),b=$('stage').getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top+a.height/2];}
+board.addEventListener('pointerdown',e=>{const b=e.target.closest('.t');if(!b||!S||!S.run||S.locked>0)return;e.preventDefault();press(+b.dataset.i);});
+board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('t')){e.preventDefault();if(S&&S.run&&S.locked<=0)press(+e.target.dataset.i);}});
+function press(i){const k=S.keys[i],el=keyEl(i),[x,y]=centre(el);
+  if(k.v===1){S.time=Math.max(0,S.time-PENALTY);S.combo=0;S.miss++;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');
+    const app=$('app');app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');floatText(x,y,'-'+PENALTY+'秒','minus');burst(x,y,14,['#e0243f','#1d1418'],260);sfx.miss();
+    try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}hud();return;}
+  S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);const mult=Math.min(3,1+Math.floor(S.combo/8)*.5),pts=Math.round(k.v*mult);S.score+=pts;
+  floatText(x,y,'+'+pts+(mult>1?' ×'+mult:''));burst(x,y,10,['#ff9db0','#ffffff','#f2718b'],200);sfx.tap(k.v);
+  k.v=1;k.wob=false;el.className='t pop';el.firstChild.textContent='1';el.setAttribute('aria-label','1');
+  if(S.keys.every(q=>q.v===1))clearBoard();hud();}
+function clearBoard(){S.clears++;const L=lv(),secs=S.clock-S.dealt,quick=secs<S.dealValue*.34;
+  const bonus=Math.round((1+S.dealValue*.26+(quick?1:0))*10)/10;S.time=Math.min(CAP,S.time+bonus);S.score+=10*S.level;
+  const b=board.getBoundingClientRect(),st=$('stage').getBoundingClientRect();for(let i=0;i<5;i++)burst(b.left-st.left+Math.random()*b.width,b.top-st.top+Math.random()*b.height,10,['#2b8fd6','#ffffff','#f4b400','#ff9db0'],300);
+  sfx.clear();let up=false;if(S.clears%PER_LEVEL===0&&S.level<LEVELS.length){S.level++;up=true;}
+  banner(up?'レベル '+S.level:quick?'はやい！':'クリア',`+${bonus}秒`);deal();}
+function hud(){const t=Math.max(0,S?S.time:START);$('time').textContent=t.toFixed(1);$('time').classList.toggle('low',!!S&&S.run&&t<3);
+  $('tbar').style.width=Math.min(100,t/15*100)+'%';$('score').textContent=S?S.score:0;$('combo').textContent=S?S.combo:0;$('combo').classList.toggle('hot',!!S&&S.combo>=8);
+  $('level').textContent=S?S.level:1;$('best').textContent=best;}
+
+/* ---------- flow: title, countdown, play, results ---------- */
+function newState(){return{run:false,time:START,score:0,combo:0,maxCombo:0,miss:0,clears:0,level:1,clock:0,keys:[],locked:0,lastTick:99};}
+function start(){$('title').hidden=true;$('over').hidden=true;S=newState();deal(true);hud();sfx.go();let n=3;const c=$('count');c.hidden=false;c.textContent=n;
+  const step=()=>{n--;if(n>0){c.textContent=n;beep(660,.08,'square',.07);setTimeout(step,520);}else{c.textContent='スタート';beep(990,.16,'square',.09);setTimeout(()=>{c.hidden=true;},380);S.run=true;}};
+  setTimeout(step,520);}
+function over(){S.run=false;sfx.over();const rec=S.score>best;if(rec){best=S.score;try{localStorage.setItem('ichi_best',best);}catch(e){}}
+  const ranks=[[0,'まだ 1 が怖い'],[120,'1 をよける人'],[260,'1 を見抜く目'],[450,'数字の職人'],[700,'1 を押さない達人'],[1000,'1 を押さない神']];
+  $('rank').textContent=ranks.filter(r=>S.score>=r[0]).pop()[1];$('rScore').textContent=S.score;$('rClears').textContent=S.clears;$('rCombo').textContent=S.maxCombo;$('rMiss').textContent=S.miss;
+  $('rBest').innerHTML='';$('rBest').append(String(best));if(rec){const n=document.createElement('span');n.className='new';n.textContent='新記録';$('rBest').append(n);}
+  setTimeout(()=>{$('over').hidden=false;$('again').focus();},500);hud();}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(S&&S.run){S.clock+=dt;S.locked-=dt;S.time-=dt;
+    // keys that won't sit still: they keep changing, and can land on 1 just as you reach for them
+    S.keys.forEach((k,i)=>{if(!k.wob)return;k.next-=dt;if(k.next<=0){k.next=.7+Math.random()*.5;let v;do{v=1+Math.floor(Math.random()*9);}while(v===k.v);k.v=v;const el=keyEl(i);if(el){el.firstChild.textContent=v;el.setAttribute('aria-label',String(v));}}});
+    if(S.time<3&&Math.ceil(S.time)!==S.lastTick){S.lastTick=Math.ceil(S.time);sfx.tick();}
+    if(S.time<=0){S.time=0;over();}hud();}
+  drawFx(dt);raf=requestAnimationFrame(loop);}
+$('start').onclick=start;$('again').onclick=start;$('toTitle').onclick=()=>{$('over').hidden=true;$('title').hidden=false;idle();};
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(!$('title').hidden||!$('over').hidden)&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.run){S.run=false;S.paused=true;}else if(!document.hidden&&S&&S.paused){S.paused=false;S.run=true;}});
+addEventListener('resize',layout);
+// at rest the title sits over a board mid-game
+function idle(){S=newState();S.keys=[8,6,2,5,1,7,3,4,1].map(v=>({v,wob:false}));board.style.gridTemplateColumns='repeat(3,auto)';layout();render(false);S.time=7.4;S.score=86;S.combo=5;hud();}
+$('titleBest').textContent=best?`ベスト ${best} 点`:'';idle();
+requestAnimationFrame(t=>{last=t;loop(t);});
+}
+</script>
+
+</body>
+</html>
