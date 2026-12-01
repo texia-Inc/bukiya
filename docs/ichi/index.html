@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a quick, loud reflex game
-   IDEA the 2012 prototype itself: a beige timer card over a block of pink number keys, rebuilt as a polished handheld toy
-   PICTURE the board of pink keys, which is the whole game and fills the screen under the timer
-   COLOUR kraft ground, pink keys with cherry edges, black numerals, a red timer; sky blue for bonuses
+   IDEA the 2012 prototype's timer card and key block, where every numeral is a little character you have to read
+   PICTURE the board of number characters, which is the whole game and fills the screen under the timer
+   COLOUR kraft ground, cream keys, characters in random bright colours unrelated to their number (so a 1 never stands out by colour), a red timer
    TYPE Dela Gothic One for numerals and title + Zen Maru Gothic for text
    LAYOUT one phone-shaped column: timer card, score strip, the key board; overlays for title and results */
 :root{color-scheme:light dark;--bg:light-dark(#efe2cc,#1d1416);--paper:light-dark(#f8f0e1,#2c2022);--card:light-dark(#e9dcc3,#3a2b2d);--ink:light-dark(#1d1418,#f6ece4);--soft:light-dark(#6d5a50,#c9b4aa);
-  --key:#f2718b;--keyhi:#ff9db0;--keyedge:#b8304e;--num:#1d1418;--red:#e0243f;--sky:#2b8fd6;--gold:#f4b400}
+  --key:#f2718b;--keyhi:#ff9db0;--keyedge:#b8304e;--num:#1d1418;--tile:#fff7ec;--tileedge:#e3c7b1;--red:#e0243f;--sky:#2b8fd6;--gold:#f4b400}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -40,18 +40,24 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(color-
 .mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);font:700 13px "Zen Maru Gothic";cursor:pointer}
 .stage{flex:1;position:relative;display:grid;place-items:center}
 #board{display:grid;gap:8px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--keyedge) 22%,var(--paper))}
-.t{position:relative;border:0;border-radius:14px;background:linear-gradient(var(--keyhi),var(--key) 38%);box-shadow:inset 0 -6px 0 var(--keyedge),0 3px 0 color-mix(in srgb,var(--keyedge) 60%,transparent);color:var(--num);
-  font:calc(var(--s)*0.56)/1 "Dela Gothic One",sans-serif;width:var(--s);height:var(--s);cursor:pointer;padding:0 0 6px;transition:transform .06s}
+.t{position:relative;border:0;border-radius:16px;background:var(--tile);box-shadow:inset 0 -6px 0 var(--tileedge),0 3px 0 color-mix(in srgb,var(--keyedge) 45%,transparent);color:var(--num);
+  width:var(--s);height:var(--s);cursor:pointer;padding:4px 4px 9px;transition:transform .06s}
+.t svg{display:block;width:100%;height:100%;overflow:visible}
+.t .bob{animation:bob 1.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:50% 90%}
+@keyframes bob{50%{transform:translateY(-3px) scaleY(1.03)}}
+.ec{display:none}.blink .eo{display:none}.blink .ec{display:inline}
 .t:active{transform:translateY(2px) scale(.97)}
 .t:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .t.pop{animation:pop .22s}
 @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
-.t.bad{animation:bad .4s;background:linear-gradient(#ff6b6b,#d01f3a 40%)}
+.t.bad{animation:bad .5s;background:#ffd1d6}
 @keyframes bad{25%{transform:rotate(-7deg) scale(1.08)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
 .t.deal{animation:deal .28s backwards}
 @keyframes deal{from{transform:translateY(-14px) scale(.6);opacity:0}}
-.t.wob span{display:inline-block;animation:wob .9s ease-in-out infinite}
+.t.wob svg{animation:wob .9s ease-in-out infinite}
 @keyframes wob{50%{transform:rotate(-8deg) scale(.94)}}
+.t.joy svg{animation:joy .32s ease-out}
+@keyframes joy{40%{transform:translateY(-12px) rotate(8deg) scale(1.1)}}
 .t.wob::after{content:"";position:absolute;inset:5px 5px 11px;border-radius:10px;border:2px dashed color-mix(in srgb,var(--num) 35%,transparent)}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .float{position:absolute;pointer-events:none;font:26px/1 "Dela Gothic One",sans-serif;color:var(--num);text-shadow:0 2px 0 #fff;animation:up .8s ease-out forwards;white-space:nowrap}
@@ -69,7 +75,8 @@ h1 em{font-style:normal;color:var(--red)}
 .lead{margin:0 0 14px;font-weight:700}
 .rules{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
 .rules li{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:center;font-size:15px}
-.mini{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font:22px/1 "Dela Gothic One";background:linear-gradient(var(--keyhi),var(--key) 38%);box-shadow:inset 0 -4px 0 var(--keyedge);padding-bottom:4px;color:var(--num)}
+.mini{width:42px;height:42px;border-radius:10px;display:block;background:var(--tile);box-shadow:inset 0 -4px 0 var(--tileedge);padding:2px 2px 6px}
+.mini svg{width:100%;height:100%;overflow:visible}
 .mini.x{position:relative}.mini.x::after{content:"";position:absolute;inset:-3px;border:3px solid var(--red);border-radius:50%}
 .go{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font:24px/1 "Dela Gothic One",sans-serif;cursor:pointer;box-shadow:0 5px 0 #9c1027}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #9c1027}
@@ -110,11 +117,11 @@ h1 em{font-style:normal;color:var(--red)}
   <div class="screen" id="title">
     <div class="sheet">
       <h1><em>1</em>を押さない<br>ゲーム</h1>
-      <p class="lead">数字をどんどん押す。でも、1だけは押しちゃダメ。</p>
+      <p class="lead">数字たちをどんどん押す。でも、1だけは押しちゃダメ。</p>
       <ul class="rules">
-        <li><span class="mini">7</span><span>押した数字がそのまま点数。押したキーは 1 になる</span></li>
-        <li><span class="mini x">1</span><span>1 を押すと 4 秒減る。コンボも切れる</span></li>
-        <li><span class="mini">1</span><span>全部 1 にすると盤がめくれて時間が増える。速いほどボーナス</span></li>
+        <li><span class="mini" data-c="7,2,h"></span><span>押した数字がそのまま点数。喜んで 1 に変身する</span></li>
+        <li><span class="mini x" data-c="1,4,e"></span><span>1 を押すとニヤッと笑って 4 秒うばわれる。コンボも切れる</span></li>
+        <li><span class="mini" data-c="1,5,n"></span><span>全員 1 にすると盤がめくれて時間が増える。速いほどボーナス</span></li>
       </ul>
       <button class="go" id="start">スタート</button>
       <p class="best" id="titleBest"></p>
@@ -168,29 +175,52 @@ function drawFx(dt){cx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>(
 function floatText(x,y,txt,cls){const e=document.createElement('div');e.className='float '+(cls||'');e.textContent=txt;e.style.left=(x-20)+'px';e.style.top=(y-20)+'px';$('stage').appendChild(e);setTimeout(()=>e.remove(),820);}
 function banner(main,sub){const e=document.createElement('div');e.className='banner';e.textContent=main;if(sub){const s=document.createElement('small');s.textContent=sub;e.appendChild(s);}$('stage').appendChild(e);setTimeout(()=>e.remove(),920);}
 
+/* ---------- the number characters: each numeral drawn as a thick stroke with a face; colour is random, never tied to the number ---------- */
+const DIG={1:['M36 28L54 15L54 86',54,50],2:['M30 33C30 13 70 11 70 33C70 52 44 64 30 86L72 86',50,19],3:['M31 24C42 10 70 12 68 32C67 45 54 49 47 49C60 49 72 55 70 70C68 90 40 92 30 80',50,17],
+  4:['M60 86L60 14L26 64L76 64',44,64],5:['M68 16L37 16L33 46C45 38 71 40 70 63C69 87 41 90 30 78',54,16],6:['M66 19C42 10 30 36 30 60C30 79 42 88 51 88C64 88 71 78 71 66C71 53 61 46 51 46C40 46 32 54 30 63',51,47],
+  7:['M28 16L72 16C61 34 51 58 47 86',48,16],8:['M50 50C34 48 32 18 50 16C68 18 66 48 50 50C30 52 30 88 50 88C70 88 70 52 50 50Z',50,17],9:['M70 40C70 54 61 61 50 61C38 61 30 52 30 39C30 25 40 16 50 16C62 16 70 26 70 42C70 66 61 86 34 84',50,17]};
+const FEET={1:54,2:51,3:47,4:60,5:46,6:51,7:47,8:50,9:40};
+const COLS=['#ff6b6b','#ffa94d','#ffd43b','#51cf66','#4dabf7','#9775fa','#f783ac','#20c997'];
+function charSVG(n,ci,mood,lx){const [d,fx,fy]=DIG[n],c=COLS[ci%COLS.length],ink='#2b1d22',l=lx||0;
+  let eyes,mouth;
+  if(mood==='h'){eyes=`<path d="M-9 1Q-6 -4 -3 1M3 1Q6 -4 9 1" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;mouth=`<path d="M-5 5Q0 14 5 5Z" fill="${ink}"/>`;}
+  else if(mood==='e'){eyes=`<g><circle cx="-6" cy="0" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="6" cy="0" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="-5" cy="1.5" r="2.2" fill="${ink}"/><circle cx="7" cy="1.5" r="2.2" fill="${ink}"/>
+      <path d="M-11 -4L-1 -1M11 -4L1 -1" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/></g>`;mouth=`<path d="M-8 5Q0 13 8 5Z" fill="#fff" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4 6V9M0 6V10M4 6V9" stroke="${ink}" stroke-width="1"/>`;}
+  else{eyes=`<g class="eo"><circle cx="-6" cy="0" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="6" cy="0" r="4.6" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="${-6+l}" cy="0.6" r="2.3" fill="${ink}"/><circle cx="${6+l}" cy="0.6" r="2.3" fill="${ink}"/></g>
+      <g class="ec"><path d="M-9 0H-3M3 0H9" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/></g>`;mouth=mood==='o'?`<ellipse cx="0" cy="7" rx="2.6" ry="2.2" fill="${ink}"/>`:`<path d="M-4 6Q0 10 4 6" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;}
+  const fx2=FEET[n];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="bob"><g stroke="${ink}" stroke-width="2.4" fill="${c}"><ellipse cx="${fx2-8}" cy="95" rx="7.5" ry="4.2"/><ellipse cx="${fx2+8}" cy="95" rx="7.5" ry="4.2"/></g>
+    <path d="${d}" fill="none" stroke="${ink}" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="${c}" stroke-width="18.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2.5 -2.5)"/>
+    <g transform="translate(${fx} ${fy}) scale(1.55)"><ellipse cx="-11" cy="5" rx="3.4" ry="2" fill="#ff8fa3" opacity=".75"/><ellipse cx="11" cy="5" rx="3.4" ry="2" fill="#ff8fa3" opacity=".75"/>${eyes}${mouth}</g></g></svg>`;}
+function paintKey(el,k,mood){el.innerHTML=charSVG(k.v,k.c,mood||k.m,k.l);el.setAttribute('aria-label',String(k.v));el.style.setProperty('--d',(-k.c*.37%1.6)+'s');}
+document.querySelectorAll('.mini[data-c]').forEach(e=>{const [v,c,m]=e.dataset.c.split(',');e.innerHTML=charSVG(+v,+c,m,0);});
+
 /* ---------- the board ---------- */
 const board=$('board');
 function lv(){return LEVELS[Math.min(LEVELS.length-1,S.level-1)];}
 function rnd(p1){return Math.random()<p1?1:2+Math.floor(Math.random()*8);}
 function deal(first){const L=lv(),n=L.c*L.r;let v=[];do{v=Array.from({length:n},()=>rnd(L.p1));}while(v.filter(x=>x>1).length<Math.max(3,Math.ceil(n*.45)));
   const wob=new Set();while(wob.size<Math.min(L.wob,n-1)){const i=Math.floor(Math.random()*n);if(v[i]>1)wob.add(i);}
-  S.keys=v.map((x,i)=>({v:x,wob:wob.has(i),next:.5+Math.random()*.6}));S.dealt=S.clock;S.locked=.18;S.dealValue=v.filter(x=>x>1).length;
+  S.keys=v.map((x,i)=>({v:x,wob:wob.has(i),next:.5+Math.random()*.6,c:Math.floor(Math.random()*COLS.length),m:Math.random()<.3?'o':'n',l:Math.round(Math.random()*2-1)}));S.dealt=S.clock;S.locked=.18;S.dealValue=v.filter(x=>x>1).length;
   board.style.gridTemplateColumns=`repeat(${L.c},auto)`;layout();render(true);}
 function layout(){if(!S)return;const L=lv(),st=$('stage').getBoundingClientRect(),gap=8,pad=20;
   const s=Math.floor(Math.min((st.width-pad-gap*(L.c-1))/L.c,(st.height-pad-gap*(L.r-1))/L.r,128));board.style.setProperty('--s',s+'px');fitFx();}
 function render(dealing){board.innerHTML='';S.keys.forEach((k,i)=>{const b=document.createElement('button');b.className='t'+(k.wob&&k.v>1?' wob':'')+(dealing?' deal':'');b.dataset.i=i;
-    if(dealing)b.style.animationDelay=(i*.018)+'s';const sp=document.createElement('span');sp.textContent=k.v;b.appendChild(sp);b.setAttribute('aria-label',String(k.v));board.appendChild(b);});}
+    if(dealing)b.style.animationDelay=(i*.018)+'s';paintKey(b,k);board.appendChild(b);});}
 function keyEl(i){return board.children[i];}
 function centre(el){const a=el.getBoundingClientRect(),b=$('stage').getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top+a.height/2];}
 board.addEventListener('pointerdown',e=>{const b=e.target.closest('.t');if(!b||!S||!S.run||S.locked>0)return;e.preventDefault();press(+b.dataset.i);});
 board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('t')){e.preventDefault();if(S&&S.run&&S.locked<=0)press(+e.target.dataset.i);}});
 function press(i){const k=S.keys[i],el=keyEl(i),[x,y]=centre(el);
   if(k.v===1){S.time=Math.max(0,S.time-PENALTY);S.combo=0;S.miss++;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');
-    const app=$('app');app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');floatText(x,y,'-'+PENALTY+'秒','minus');burst(x,y,14,['#e0243f','#1d1418'],260);sfx.miss();
+    paintKey(el,k,'e');clearTimeout(k.tm);k.tm=setTimeout(()=>{if(S.keys[i]===k)paintKey(el,k);},700);
+    const app=$('app');app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');floatText(x,y,'-'+PENALTY+'秒','minus');floatText(x,y-34,'ニヤッ','minus');burst(x,y,14,['#e0243f','#1d1418'],260);sfx.miss();
     try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}hud();return;}
   S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);const mult=Math.min(3,1+Math.floor(S.combo/8)*.5),pts=Math.round(k.v*mult);S.score+=pts;
   floatText(x,y,'+'+pts+(mult>1?' ×'+mult:''));burst(x,y,10,['#ff9db0','#ffffff','#f2718b'],200);sfx.tap(k.v);
-  k.v=1;k.wob=false;el.className='t pop';el.firstChild.textContent='1';el.setAttribute('aria-label','1');
+  // a happy face for a moment, then it turns into a 1 (and looks like every other 1)
+  paintKey(el,k,'h');el.className='t joy';k.v=1;k.wob=false;k.m='n';clearTimeout(k.tm);k.tm=setTimeout(()=>{if(S.keys[i]===k&&k.v===1){paintKey(el,k);el.className='t pop';}},170);
   if(S.keys.every(q=>q.v===1))clearBoard();hud();}
 function clearBoard(){S.clears++;const L=lv(),secs=S.clock-S.dealt,quick=secs<S.dealValue*.34;
   const bonus=Math.round((1+S.dealValue*.26+(quick?1:0))*10)/10;S.time=Math.min(CAP,S.time+bonus);S.score+=10*S.level;
@@ -214,7 +244,8 @@ function over(){S.run=false;sfx.over();const rec=S.score>best;if(rec){best=S.sco
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(S&&S.run){S.clock+=dt;S.locked-=dt;S.time-=dt;
     // keys that won't sit still: they keep changing, and can land on 1 just as you reach for them
-    S.keys.forEach((k,i)=>{if(!k.wob)return;k.next-=dt;if(k.next<=0){k.next=.7+Math.random()*.5;let v;do{v=1+Math.floor(Math.random()*9);}while(v===k.v);k.v=v;const el=keyEl(i);if(el){el.firstChild.textContent=v;el.setAttribute('aria-label',String(v));}}});
+    S.keys.forEach((k,i)=>{if(!k.wob)return;k.next-=dt;if(k.next<=0){k.next=.7+Math.random()*.5;let v;do{v=1+Math.floor(Math.random()*9);}while(v===k.v);k.v=v;const el=keyEl(i);if(el)paintKey(el,k);}});
+    if(Math.random()<dt*2.5){const i=Math.floor(Math.random()*S.keys.length),el=keyEl(i);if(el&&!el.classList.contains('blink')){el.classList.add('blink');setTimeout(()=>el.classList.remove('blink'),140);}}
     if(S.time<3&&Math.ceil(S.time)!==S.lastTick){S.lastTick=Math.ceil(S.time);sfx.tick();}
     if(S.time<=0){S.time=0;over();}hud();}
   drawFx(dt);raf=requestAnimationFrame(loop);}
@@ -223,7 +254,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(!$('
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.run){S.run=false;S.paused=true;}else if(!document.hidden&&S&&S.paused){S.paused=false;S.run=true;}});
 addEventListener('resize',layout);
 // at rest the title sits over a board mid-game
-function idle(){S=newState();S.keys=[8,6,2,5,1,7,3,4,1].map(v=>({v,wob:false}));board.style.gridTemplateColumns='repeat(3,auto)';layout();render(false);S.time=7.4;S.score=86;S.combo=5;hud();}
+function idle(){S=newState();S.keys=[8,6,2,5,1,7,3,4,1].map((v,i)=>({v,wob:false,c:(i*3+1)%COLS.length,m:i%3?'n':'o',l:(i%3)-1}));board.style.gridTemplateColumns='repeat(3,auto)';layout();render(false);S.time=7.4;S.score=86;S.combo=5;hud();}
 $('titleBest').textContent=best?`ベスト ${best} 点`:'';idle();
 requestAnimationFrame(t=>{last=t;loop(t);});
 }
