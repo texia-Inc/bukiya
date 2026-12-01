@@ -24,7 +24,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1.4px) 0 0/14px 14px;pointer-events:none}
 #app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
-.scene{position:relative;flex:0 0 33%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--keyedge),0 5px 0 color-mix(in srgb,var(--keyedge) 55%,transparent);background:#9fd8ff}
+.scene{position:relative;flex:0 0 29%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--keyedge),0 5px 0 color-mix(in srgb,var(--keyedge) 55%,transparent);background:#9fd8ff}
 .scene.shake{animation:shake .32s}
 @keyframes shake{20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,-1px)}}
 #world{position:absolute;inset:0;width:100%;height:100%}
@@ -47,6 +47,33 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(color-
 #board.danger{animation:danger .6s infinite}
 @keyframes danger{50%{box-shadow:0 0 0 5px var(--red),0 0 22px 6px color-mix(in srgb,var(--red) 55%,transparent)}}
 #board.dizzy{filter:grayscale(.6) brightness(.92)}
+#board{touch-action:none}
+#board.reveal .t[aria-label="1"]{background:#ffc2cc;box-shadow:inset 0 -6px 0 #e98a9b,0 0 0 3px var(--red)}
+#board.safe{box-shadow:0 0 0 4px #51cf66,0 0 18px 4px color-mix(in srgb,#51cf66 50%,transparent)}
+.t.swiped{background:#e7f7ff}
+.float{position:absolute;pointer-events:none;font:18px/1 "Dela Gothic One",sans-serif;color:var(--num);-webkit-text-stroke:4px #fff;paint-order:stroke;animation:up .75s ease-out forwards;white-space:nowrap;z-index:2}
+.float.red{color:var(--red)}.float.blue{color:var(--sky)}.float.gold{color:#e8a200}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+/* skills: three companions under the board */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sk{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;min-height:50px;border:0;border-radius:14px;background:var(--paper);color:var(--ink);padding:4px 8px 8px 6px;cursor:pointer;text-align:left;overflow:hidden;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.sk svg{width:34px;height:34px;overflow:visible}
+.sk b{display:block;font:900 13px/1.1 "Zen Maru Gothic"}
+.sk small{display:block;font-size:11px;color:var(--soft);font-weight:700;line-height:1.2}
+.sk i{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,#4dabf7,#9775fa);transition:width .1s}
+.sk.ready{background:#fff3bf;animation:ready .7s infinite;color:#3a2600}
+.sk.ready i{background:var(--gold)}
+@keyframes ready{50%{box-shadow:0 0 0 3px var(--gold),inset 0 -4px 0 #e8a200}}
+.sk.on{background:#d3f9d8}
+.sk:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.pc{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px;align-items:center;min-height:48px;border:2px solid transparent;border-radius:12px;background:var(--card);color:var(--ink);padding:4px 6px;cursor:pointer;text-align:left}
+.pc svg{width:30px;height:30px;overflow:visible}
+.pc b{display:block;font:900 12px/1.15 "Zen Maru Gothic";white-space:nowrap}
+.pc small{display:block;font-size:11px;line-height:1.2;color:var(--soft);font-weight:700}
+.pc[aria-pressed=true]{border-color:var(--red);background:var(--paper)}
+.pc:disabled{opacity:.45;cursor:default}
+.pick{margin:0 0 6px;font-weight:900;font-size:14px}
 #board.spin{animation:spin .45s}
 @keyframes spin{50%{transform:scale(.9) rotate(4deg)}}
 .t{position:relative;border:0;border-radius:16px;background:var(--tile);box-shadow:inset 0 -6px 0 var(--tileedge),0 3px 0 color-mix(in srgb,var(--keyedge) 45%,transparent);color:var(--num);
@@ -104,7 +131,7 @@ h1 em{font-style:normal;color:var(--red)}
 #card b{display:block;font:clamp(30px,9vw,40px)/1.15 "Dela Gothic One",sans-serif}
 #card span{display:block;font-weight:900;color:var(--red)}
 .credit{margin:12px 0 0;font-size:13px;color:var(--soft);text-align:center}
-@media (prefers-reduced-motion:reduce){.scene.shake,.t.pop,.t.bad,.t.deal,.t.wob svg,.t .bob,.t.joy svg,#board.danger,#board.spin{animation:none}#board.danger{box-shadow:0 0 0 5px var(--red)}}
+@media (prefers-reduced-motion:reduce){.sk.ready,.scene.shake,.t.pop,.t.bad,.t.deal,.t.wob svg,.t .bob,.t.joy svg,#board.danger,#board.spin{animation:none}#board.danger{box-shadow:0 0 0 5px var(--red)}}
 </style>
 </head>
 <body>
@@ -120,10 +147,11 @@ h1 em{font-style:normal;color:var(--red)}
     <span class="val" id="gVal">HP 110</span>
     <div class="gbar"><i id="gBar"></i></div>
   </div>
-  <div class="strip"><span>スコア<b id="score">0</b></span><span>コンボ<b id="combo">0</b></span><span>ステージ<b id="level">1</b></span><span>ベスト<b id="best">0</b></span></div>
+  <div class="strip"><span>スコア<b id="score">0</b></span><span>コンボ<b id="combo">0</b></span><span>かいだん<b id="chain">—</b></span><span>ベスト<b id="best">0</b></span></div>
   <div class="stage" id="stage">
     <div id="board" role="grid" aria-label="数字のキー"></div>
   </div>
+  <div class="skills" id="skills"></div>
 
   <div class="screen" id="title">
     <div class="sheet">
@@ -132,9 +160,12 @@ h1 em{font-style:normal;color:var(--red)}
       <ul class="rules">
         <li><span class="mini" data-c="7,2,h"></span><span>押した数字がそのまま力になる。押したキーは 1 に変わるので、どれを押したか覚えておこう</span></li>
         <li><span class="mini x" data-c="1,6,e"></span><span>1 を押すとニヤッと笑われて 3 秒減る（かけっこでは転ぶ）</span></li>
-        <li><span class="mini" data-c="1,3,n"></span><span>盤を全部 1 にすると必殺技。上の画面で見せ場になる</span></li>
-        <li><span class="mini" data-c="5,4,n"></span><span>必要なことは盤のすぐ上に出る。ピンチは盤のふちが赤く光る</span></li>
+        <li><span class="mini" data-c="4,3,h"></span><span>3→4→5 と 1 ずつ大きい順に押すと「かいだん」で力が増える。次の数字は盤の上に出る</span></li>
+        <li><span class="mini" data-c="6,4,n"></span><span>押したまま隣のキーへなぞると続けて押せて 1.5 倍。1 をなぞったらアウト</span></li>
+        <li><span class="mini" data-c="1,5,n"></span><span>盤を全部 1 にすると必殺技。モンスターの「弱点の数字」は 2 倍</span></li>
       </ul>
+      <p class="pick">仲間を 3 人えらぶ（押した数字でスキルがたまる）</p>
+      <div class="party" id="party"></div>
       <ul class="stages"><li>1 モンスター</li><li>2 塔を積む</li><li>3 かけっこ</li><li>4 ぴったり注文</li><li>5 ボス</li><li>…もっと強く</li></ul>
       <button class="go" id="start">スタート</button>
       <p class="best" id="titleBest"></p>
@@ -168,11 +199,11 @@ const PENALTY=3,K=0.6;   // seconds lost for a 1; metres per point in the race
 const ORDER=['battle','tower','race','order','boss'];
 // one row per stage type; m grows by 35% each time the five stages come round again
 const DEF={
-  battle:{name:'モンスターバトル',goal:m=>'時間内にモンスターを倒せ',make:m=>({limit:20,hp:Math.round(110*m),hue:[140,200,30][Math.floor(Math.random()*3)]})},
-  tower:{name:'塔を積め',goal:m=>`時間内に高さ ${Math.round(100*m)} まで積め`,make:m=>({limit:20,need:Math.round(100*m),h:0,stack:[]})},
-  race:{name:'かけっこ',goal:m=>'ライバルの 1 より先にゴールへ',make:m=>({len:Math.round(110*m),hero:{x:0,tx:0,stun:0},rival:{x:-4,v:4.6*m,stun:0}})},
-  order:{name:'ぴったり注文',goal:m=>`合計ちょうどで ${5+Math.round((m-1)/.35)} 人に出す`,make:m=>({limit:34,need:5+Math.round((m-1)/.35),served:0,sum:0,plate:[],cust:null})},
-  boss:{name:'ボス戦',goal:m=>'時間内にボスを倒せ。ときどき盤をシャッフルしてくる',make:m=>({limit:36,hp:Math.round(230*m),shuffle:6})}};
+  battle:{name:'モンスターバトル',goal:m=>'時間内にモンスターを倒せ',make:m=>({limit:20,hp:Math.round(150*m),weak:2+Math.floor(Math.random()*8),hue:[140,200,30][Math.floor(Math.random()*3)]})},
+  tower:{name:'塔を積め',goal:m=>`時間内に高さ ${Math.round(140*m)} まで積め`,make:m=>({limit:20,need:Math.round(140*m),h:0,stack:[]})},
+  race:{name:'かけっこ',goal:m=>'ライバルの 1 より先にゴールへ',make:m=>({len:Math.round(120*m),hero:{x:0,tx:0,stun:0},rival:{x:-4,v:5.4*m,stun:0}})},
+  order:{name:'ぴったり注文',goal:m=>`合計ちょうどで ${6+Math.round((m-1)/.35)} 人に出す`,make:m=>({limit:32,need:6+Math.round((m-1)/.35),served:0,sum:0,plate:[],cust:null})},
+  boss:{name:'ボス戦',goal:m=>'時間内にボスを倒せ。ときどき盤をシャッフルしてくる',make:m=>({limit:36,hp:Math.round(320*m),weak:2+Math.floor(Math.random()*8),shuffle:6})}};
 const BOARDS=[{c:3,r:3,p1:.18,wob:0},{c:3,r:4,p1:.2,wob:0},{c:4,r:4,p1:.22,wob:1},{c:4,r:4,p1:.24,wob:1},{c:4,r:5,p1:.25,wob:2},{c:5,r:5,p1:.27,wob:3},{c:5,r:6,p1:.3,wob:4}];
 let S=null,best=0,sound=true,ac=null,last=0;
 try{best=+localStorage.getItem('ichi_best')||0;sound=localStorage.getItem('ichi_sound')!=='0';}catch(e){}
@@ -213,6 +244,38 @@ const IMG={};
 function charImg(n,c,mood){const key=n+'-'+c+'-'+mood;if(!IMG[key]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(charSVG(n,c,mood,0));IMG[key]=im;}return IMG[key];}
 const RIVAL_C=5;
 
+/* ---------- skills: companions with a gauge that fills with the numbers you press ---------- */
+const SKILLS={
+  7:{name:'1よけ',info:'5秒 1を押しても平気',cost:60,c:2},
+  9:{name:'会心の一撃',info:'ステージに合った大技',cost:90,c:0},
+  5:{name:'時間停止',info:'4秒 時間とライバルが止まる',cost:70,c:4},
+  8:{name:'1ぜんぶ変身',info:'盤の 1 を全部ほかの数字に',cost:85,c:3},
+  3:{name:'見破り',info:'4秒 1 が赤く見える',cost:50,c:6,unlock:3},
+  2:{name:'2倍',info:'次の 6 回は力が 2 倍',cost:60,c:1,unlock:5}};
+let party=[7,9,5],cleared=0;
+try{const p=JSON.parse(localStorage.getItem('ichi_party')||'null');if(Array.isArray(p)&&p.length===3)party=p;cleared=+localStorage.getItem('ichi_cleared')||0;}catch(e){}
+function unlocked(id){return !SKILLS[id].unlock||cleared>=SKILLS[id].unlock;}
+function drawParty(){const box=$('party');box.innerHTML='';party=party.filter(unlocked);for(const id of [7,9,5,8,3,2])if(party.length<3&&unlocked(id)&&!party.includes(id))party.push(id);
+  for(const id of [7,9,5,8,3,2]){const k=SKILLS[id],b=document.createElement('button');b.className='pc';b.type='button';const on=party.includes(id),ok=unlocked(id);b.disabled=!ok;b.setAttribute('aria-pressed',on);
+    b.innerHTML=charSVG(id,k.c,on?'h':'n',0);const t=document.createElement('span');const nb=document.createElement('b');nb.textContent=k.name;const ns=document.createElement('small');ns.textContent=ok?k.info:`ステージ ${k.unlock} をクリアで仲間に`;t.append(nb,ns);b.appendChild(t);
+    b.onclick=()=>{if(party.includes(id)){if(party.length>1)party=party.filter(x=>x!==id);}else{party.push(id);if(party.length>3)party.shift();}try{localStorage.setItem('ichi_party',JSON.stringify(party));}catch(e){}drawParty();};box.appendChild(b);}}
+function drawSkills(){const box=$('skills');box.innerHTML='';S.gauge=party.map(()=>0);party.forEach((id,i)=>{const k=SKILLS[id],b=document.createElement('button');b.className='sk';b.type='button';b.innerHTML=charSVG(id,k.c,'n',0);
+  const t=document.createElement('span');const nb=document.createElement('b');nb.textContent=k.name;const ns=document.createElement('small');ns.textContent='たまるまで '+k.cost;t.append(nb,ns);b.appendChild(t);b.appendChild(document.createElement('i'));
+  b.addEventListener('pointerdown',e=>{e.preventDefault();useSkill(i);});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();useSkill(i);}});box.appendChild(b);});}
+function skillBar(){if(!S||!S.gauge)return;[...$('skills').children].forEach((b,i)=>{const k=SKILLS[party[i]],f=Math.min(1,S.gauge[i]/k.cost);b.querySelector('i').style.width=f*100+'%';b.classList.toggle('ready',f>=1&&S.run);
+  b.querySelector('small').textContent=f>=1?'押して発動！':'たまるまで '+Math.max(0,Math.ceil(k.cost-S.gauge[i]));});
+  const act={7:S.immune,5:S.freeze,3:S.reveal,2:S.double};[...$('skills').children].forEach((b,i)=>b.classList.toggle('on',(act[party[i]]||0)>0));}
+function useSkill(i){if(!S||!S.run)return;const id=party[i],k=SKILLS[id];if(S.gauge[i]<k.cost)return;S.gauge[i]=0;sfx.coin();banner(k.name,'','stage');const o=S.o;
+  if(id===7)S.immune=5;
+  else if(id===5)S.freeze=4;
+  else if(id===3)S.reveal=4;
+  else if(id===2)S.double=6;
+  else if(id===8){S.keys.forEach((q,j)=>{if(q.v===1){q.v=2+Math.floor(Math.random()*8);const el=keyEl(j);if(el){paintKey(el,q,'h');el.className='t pop';}}});}
+  else if(id===9){S.spot=.6;power(30+10*S.stage,1,charImg(9,0,'h'),wc.clientWidth/2,wc.clientHeight,true);}
+  skillBar();}
+function floatAt(el,txt,cls){const a=el.getBoundingClientRect(),b=$('stage').getBoundingClientRect(),f=document.createElement('div');f.className='float '+(cls||'');f.textContent=txt;
+  f.style.left=(a.left-b.left+a.width/2-30)+'px';f.style.top=(a.top-b.top-6)+'px';$('stage').appendChild(f);setTimeout(()=>f.remove(),760);}
+
 /* ---------- stages ---------- */
 function makeStage(st){const type=ORDER[(st-1)%ORDER.length],round=Math.floor((st-1)/ORDER.length),m=1+.35*round,o=DEF[type].make(m);
   Object.assign(o,{type,st,m,left:o.limit||0,proj:[],txt:[]});if(type==='battle'||type==='boss')o.max=o.hp;if(type==='order')o.cust=customer(o);return o;}
@@ -231,27 +294,44 @@ function layout(){fitWorld();if(!S)return;const L=bd(),st=$('stage').getBounding
 function render(dealing){board.innerHTML='';S.keys.forEach((k,i)=>{const b=document.createElement('button');b.className='t'+(k.wob&&k.v>1?' wob':'')+(dealing?' deal':'');b.dataset.i=i;
     if(dealing)b.style.animationDelay=(i*.018)+'s';paintKey(b,k);board.appendChild(b);});}
 function keyEl(i){return board.children[i];}
-board.addEventListener('pointerdown',e=>{const b=e.target.closest('.t');if(!b||!S||!S.run||S.locked>0)return;e.preventDefault();press(+b.dataset.i);});
-board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('t')){e.preventDefault();if(S&&S.run&&S.locked<=0)press(+e.target.dataset.i);}});
+// tap presses at once; keep the finger down and slide to a neighbouring key to press it too (x1.5), but sliding over a 1 counts as pressing it
+let drag=null;
+board.addEventListener('pointerdown',e=>{const b=e.target.closest('.t');if(!b||!S||!S.run||S.locked>0)return;e.preventDefault();const i=+b.dataset.i;
+  try{board.setPointerCapture(e.pointerId);}catch(_){}drag={id:e.pointerId,last:i};if(!press(i,false))drag=null;});
+board.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!S.run||S.locked>0)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('.t');if(!b)return;
+  const j=+b.dataset.i;if(j===drag.last)return;const c=bd().c,ax=drag.last%c,ay=Math.floor(drag.last/c),bx=j%c,by=Math.floor(j/c);if(Math.abs(ax-bx)>1||Math.abs(ay-by)>1)return;
+  drag.last=j;if(!press(j,true))drag=null;});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(ev,()=>{drag=null;});
+board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('t')){e.preventDefault();if(S&&S.run&&S.locked<=0)press(+e.target.dataset.i,false);}});
 function shake(){const s=$('scene');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');}
 function launchFrom(el){const a=el.getBoundingClientRect(),c=wc.getBoundingClientRect();return[a.left+a.width/2-c.left,a.top-c.top];}
 
-function press(i){const k=S.keys[i],el=keyEl(i);
-  if(k.v===1){S.combo=0;S.miss++;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');paintKey(el,k,'e');clearTimeout(k.tm);k.tm=setTimeout(()=>{if(S.keys[i]===k)paintKey(el,k);},700);
-    penalty();sfx.miss();try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}hud();return;}
-  S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);const mult=Math.min(3,1+Math.floor(S.combo/8)*.5),n=k.v;S.score+=Math.round(n*mult);sfx.tap(n);
+function press(i,swiped){const k=S.keys[i],el=keyEl(i);
+  if(k.v===1&&S.immune>0){floatAt(el,'セーフ','blue');return true;}
+  if(k.v===1){S.combo=0;S.chain=0;S.last=0;S.miss++;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');paintKey(el,k,'e');clearTimeout(k.tm);k.tm=setTimeout(()=>{if(S.keys[i]===k)paintKey(el,k);},700);
+    penalty();sfx.miss();try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}if(swiped)floatAt(el,'1 をなぞった！','red');hud();return false;}
+  const n=k.v;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
+  // staircase: each number one bigger than the last keeps the chain going
+  S.chain=n===S.last+1?S.chain+1:1;S.last=n;S.maxChain=Math.max(S.maxChain||0,S.chain);
+  const o=S.o,cm=Math.min(3,1+Math.floor(S.combo/8)*.5),ch=Math.min(2.5,1+.25*(S.chain-1)),wk=o.weak===n?2:1,sw=swiped?1.5:1,db=S.double>0?2:1;if(db>1)S.double--;
+  const mult=cm*ch*wk*sw*db;S.score+=Math.round(n*mult);sfx.tap(n);
+  const tags=[];if(S.chain>=2)tags.push('かいだん'+S.chain);if(wk>1)tags.push('弱点');if(sw>1)tags.push('なぞり');if(db>1)tags.push('2倍');if(tags.length)floatAt(el,tags.join(' ')+' ×'+(Math.round(mult*10)/10),S.chain>=2?'gold':'blue');
+  S.gauge=S.gauge.map((g,j)=>Math.min(SKILLS[party[j]].cost,g+n));if(swiped)el.classList.add('swiped');
   const [sx,sy]=launchFrom(el);power(n,mult,charImg(n,k.c,'h'),sx,sy,false);
   // the key turns into a 1 at once (smiling for a moment), so a second tap is always a real 1
   k.v=1;k.wob=false;k.m='n';paintKey(el,k,'h');el.className='t joy';clearTimeout(k.tm);k.tm=setTimeout(()=>{if(S.keys[i]===k&&k.v===1){paintKey(el,k);el.className='t pop';}},260);
-  if(S.run&&S.keys.every(q=>q.v===1))special();hud();}
+  if(S.run&&S.keys.every(q=>q.v===1)){drag=null;special();}hud();return true;}
 // what a press does depends on the stage
 function power(n,mult,img,sx,sy,big){const o=S.o,p=Math.round(n*mult);
   if(o.type==='battle'||o.type==='boss'){o.hp=Math.max(0,o.hp-p);o.hit=.25;fly(img,sx,sy,.68,.5);addTxt(.68,.3,'-'+p,'#fff');sfx.hit();if(o.hp<=0)win();}
   else if(o.type==='tower'){o.h+=p;o.stack.push({img,p});fly(img,sx,sy,.5,.3);if(o.h>=o.need)win();}
   else if(o.type==='race'){o.hero.tx+=p*K;fly(img,sx,sy,.3,.5);}
-  else{if(o.leaving>0)return;const add=big?o.cust.want-o.sum:n;o.sum+=add;o.plate.push(img);fly(img,sx,sy,.42,.62);
+  else{if(o.leaving>0||o.sumFlash>0)return;const add=big?o.cust.want-o.sum:n;o.sum+=add;o.plate.push(img);fly(img,sx,sy,.42,.62);
     if(o.sum===o.cust.want){o.served++;S.score+=40*S.stage;o.left+=2;addTxt(.5,.25,'ぴったり！','#ffd43b');sfx.coin();o.cust.mood=1;o.leaving=.6;if(o.served>=o.need)win();}
-    else if(o.sum>o.cust.want){addTxt(.5,.25,'多すぎ！','#ff6b6b');o.left=Math.max(0,o.left-2);o.cust.mood=-1;o.sumFlash=.6;setTimeout(()=>{if(S.o===o){o.sum=0;o.plate=[];o.cust.mood=0;}},500);shake();}}}
+    else if(o.sum>o.cust.want){addTxt(.5,.25,'多すぎ！','#ff6b6b');o.left=Math.max(0,o.left-2);o.cust.mood=-1;o.sumFlash=.6;setTimeout(()=>{if(S.o===o){o.sum=0;o.plate=[];o.cust.mood=0;}},500);shake();}
+    setTimeout(()=>orderStuck(o),520);}}
+// in the order stage, if no key left is small enough for what is still wanted, deal a fresh board
+function orderStuck(o){if(!S.run||S.o!==o||o.leaving>0)return;const need=o.cust.want-o.sum,ks=S.keys.filter(q=>q.v>1);if(need>0&&ks.length&&ks.every(q=>q.v>need)){banner('くばりなおし','','stage');deal();}}
 function fly(img,sx,sy,tx,ty){S.o.proj.push({img,sx,sy,tx,ty,t:0,dur:.3});}
 function addTxt(x,y,s,c){S.o.txt.push({x,y,s,c,t:0});}
 function penalty(){const o=S.o;shake();board.classList.add('dizzy');S.locked=.5;setTimeout(()=>board.classList.remove('dizzy'),500);addTxt(.5,.2,'ニヤッ','#ff6b6b');
@@ -264,7 +344,7 @@ function special(){const o=S.o,pw=25+5*S.stage;S.pause=.75;S.locked=.75;S.spot=.
 
 /* ---------- the goal bar and the warning edge ---------- */
 function goalBar(){const o=S.o;let what,val,frac,bad=false,tm=null;
-  if(o.type==='battle'||o.type==='boss'){what=o.type==='boss'?'ボスを倒せ（盤のシャッフルに注意）':'モンスターを倒せ';val=`HP ${o.hp}<small>/ ${o.max}</small>`;frac=1-o.hp/o.max;tm=o.left;}
+  if(o.type==='battle'||o.type==='boss'){what=(o.type==='boss'?'ボスを倒せ':'モンスターを倒せ')+`　弱点は ${o.weak}（2倍）`;val=`HP ${o.hp}<small>/ ${o.max}</small>`;frac=1-o.hp/o.max;tm=o.left;}
   else if(o.type==='tower'){what='塔を積め';val=`あと ${Math.max(0,o.need-o.h)}<small>/ ${o.need}</small>`;frac=o.h/o.need;tm=o.left;}
   else if(o.type==='race'){const lead=o.hero.x-o.rival.x;what='ライバルより先にゴール';val=`${lead>=0?'リード':'おくれ'} ${Math.abs(lead).toFixed(0)}m<small>ゴールまで ${Math.max(0,Math.ceil(o.len-o.hero.x))}m</small>`;frac=o.hero.x/o.len;bad=lead<6;}
   else{what=`ぴったり ${o.cust.want} で出す（${o.served}/${o.need} 人）`;val=`いま ${o.sum}<small>/ ${o.cust.want}</small>`;frac=o.sum/o.cust.want;tm=o.left;bad=o.sum>o.cust.want;}
@@ -273,7 +353,7 @@ function goalBar(){const o=S.o;let what,val,frac,bad=false,tm=null;
   $('gTime').innerHTML=tm==null?'<small>のこり</small>—':`<small>のこり</small>${Math.max(0,tm).toFixed(1)}`;
   $('goal').classList.toggle('bad',bad);const danger=bad&&S.run;board.classList.toggle('danger',danger);
   if(danger){const sec=Math.floor(S.clock*2);if(sec!==S.warnTick){S.warnTick=sec;sfx.warn();}}}
-function hud(){$('score').textContent=S?S.score:0;$('combo').textContent=S?S.combo:0;$('combo').classList.toggle('hot',!!S&&S.combo>=8);$('level').textContent=S?S.stage:1;$('best').textContent=best;if(S)goalBar();}
+function hud(){$('chain').textContent=S&&S.chain>=1&&S.last<9?`次は ${S.last+1}`:'—';$('score').textContent=S?S.score:0;$('combo').textContent=S?S.combo:0;$('combo').classList.toggle('hot',!!S&&S.combo>=8);$('best').textContent=best;if(S)goalBar();}
 
 /* ---------- drawing the scenes ---------- */
 const wc=$('world'),g=wc.getContext('2d');let W=0,H=0;
@@ -338,38 +418,40 @@ function drawScene(){const o=S.o,t=S.clock,gy=H*.84;g.textAlign='center';
   g.fillStyle='rgba(43,29,34,.6)';g.font=font(12);g.textAlign='left';g.fillText(`ステージ ${o.st}　${DEF[o.type].name}`,10,18);g.textAlign='center';}
 
 /* ---------- flow ---------- */
-function newState(){return{run:false,score:0,combo:0,maxCombo:0,miss:0,stage:1,cleared:0,clock:0,keys:[],locked:0,pause:0,spot:0,o:makeStage(1)};}
+function newState(){return{run:false,chain:0,last:0,maxChain:0,immune:0,freeze:0,reveal:0,double:0,gauge:[],score:0,combo:0,maxCombo:0,miss:0,stage:1,cleared:0,clock:0,keys:[],locked:0,pause:0,spot:0,o:makeStage(1)};}
 function stageCard(cb){const o=S.o;$('cNo').textContent='ステージ '+o.st;$('cName').textContent=DEF[o.type].name;$('cGoal').textContent=DEF[o.type].goal(o.m);$('card').hidden=false;
   setTimeout(()=>{$('card').hidden=true;cb();},1500);}
-function start(){$('title').hidden=true;$('over').hidden=true;S=newState();deal();hud();sfx.go();stageCard(()=>{S.run=true;beep(990,.16,'square',.09);});}
-function win(){const o=S.o;if(!S.run)return;S.run=false;o.endT=S.clock;S.cleared++;const bonus=(o.type==='race'?Math.round(Math.max(0,o.len-o.rival.x)*5):Math.round(o.left*20))+100*S.stage;
+function start(){$('title').hidden=true;$('over').hidden=true;S=newState();drawSkills();deal();hud();skillBar();sfx.go();stageCard(()=>{S.run=true;beep(990,.16,'square',.09);});}
+function win(){const o=S.o;if(!S.run)return;S.run=false;o.endT=S.clock;S.cleared++;if(S.cleared>cleared){cleared=S.cleared;try{localStorage.setItem('ichi_cleared',cleared);}catch(e){}
+    for(const id in SKILLS)if(SKILLS[id].unlock===cleared)setTimeout(()=>banner('仲間がふえた！',SKILLS[id].name,'stage'),900);}const bonus=(o.type==='race'?Math.round(Math.max(0,o.len-o.rival.x)*5):Math.round(o.left*20))+100*S.stage;
   S.score+=bonus;sfx.win();banner('クリア！',`+${bonus}点`);hud();board.classList.remove('danger');
   setTimeout(()=>{S.stage++;S.o=makeStage(S.stage);S.locked=0;S.pause=0;deal();hud();stageCard(()=>{S.run=true;});},1700);}
 function lose(why){S.run=false;sfx.over();const rec=S.score>best;if(rec){best=S.score;try{localStorage.setItem('ichi_best',best);}catch(e){}}
   const ranks=[[0,'まだ 1 が怖い'],[400,'1 をよける人'],[1200,'1 を見抜く目'],[2500,'数字の職人'],[4500,'1 を押さない達人'],[7000,'1 を押さない神']];
   $('why').textContent=why;$('rank').textContent=ranks.filter(r=>S.score>=r[0]).pop()[1];$('rScore').textContent=S.score;$('rStage').textContent=S.cleared;$('rCombo').textContent=S.maxCombo;$('rMiss').textContent=S.miss;
   $('rBest').innerHTML='';$('rBest').append(String(best));if(rec){const n=document.createElement('span');n.className='new';n.textContent='新記録';$('rBest').append(n);}
-  board.classList.remove('danger');setTimeout(()=>{$('over').hidden=false;$('again').focus();},700);hud();}
+  board.classList.remove('danger','reveal','safe');setTimeout(()=>{$('over').hidden=false;$('again').focus();},700);hud();}
 function step(dt){const o=S.o;S.clock+=dt;S.spot=Math.max(0,S.spot-dt);
-  if(S.run){S.locked-=dt;const live=S.pause<=0;S.pause-=dt;
+  if(S.run){S.locked-=dt;for(const k of ['immune','reveal','double'])if(k!=='double')S[k]=Math.max(0,S[k]-dt);S.freeze=Math.max(0,S.freeze-dt);const live=S.pause<=0&&S.freeze<=0;S.pause-=dt;
+    board.classList.toggle('reveal',S.reveal>0);board.classList.toggle('safe',S.immune>0);
     if(live&&o.limit){o.left-=dt;if(o.left<=0){o.left=0;lose({battle:'モンスターを倒しきれなかった',tower:'塔が高さに届かなかった',order:'お客さんをさばききれなかった',boss:'ボスを倒しきれなかった'}[o.type]);}}
     if(o.type==='race'){o.hero.stun=Math.max(0,o.hero.stun-dt);o.rival.stun=Math.max(0,o.rival.stun-dt);if(live&&o.rival.stun<=0)o.rival.x+=o.rival.v*dt;}
-    if(o.type==='boss'&&live){o.shuffle-=dt;if(o.shuffle<=0){o.shuffle=6;S.keys.sort(()=>Math.random()-.5);render(false);board.classList.remove('spin');void board.offsetWidth;board.classList.add('spin');banner('シャッフル！','','stage');o.atk=.5;}}
+    if(o.type==='boss'&&live){o.shuffle-=dt;if(o.shuffle<=0){o.shuffle=6;o.weak=2+Math.floor(Math.random()*8);S.keys.sort(()=>Math.random()-.5);render(false);board.classList.remove('spin');void board.offsetWidth;board.classList.add('spin');banner('シャッフル！','','stage');o.atk=.5;}}
     S.keys.forEach((k,i)=>{if(!k.wob)return;k.next-=dt;if(k.next<=0){k.next=.7+Math.random()*.5;let v;do{v=1+Math.floor(Math.random()*9);}while(v===k.v);k.v=v;const el=keyEl(i);if(el)paintKey(el,k);}});
     if(Math.random()<dt*2.5){const el=keyEl(Math.floor(Math.random()*S.keys.length));if(el&&!el.classList.contains('blink')){el.classList.add('blink');setTimeout(()=>el.classList.remove('blink'),140);}}}
   if(o.type==='race'){const h=o.hero;if(h.stun<=0){const d=h.tx-h.x;h.x+=Math.sign(d)*Math.min(Math.abs(d),Math.max(6,Math.abs(d)*7)*dt);}
     if(S.run){if(h.x>=o.len-.05)win();else if(o.rival.x>=o.len)lose('ライバルの 1 に先にゴールされた');}}
-  for(const k of ['hit','atk','wobble','leaving','sumFlash'])if(o[k]>0){o[k]-=dt;if(k==='leaving'&&o[k]<=0&&o.served<o.need){o.cust=customer(o);o.sum=0;o.plate=[];}}
-  o.proj=o.proj.filter(p=>(p.t+=dt)<p.dur+.05);o.txt=o.txt.filter(q=>(q.t+=dt)<.9);if(S.run||S.pause>0)goalBar();}
+  for(const k of ['hit','atk','wobble','leaving','sumFlash'])if(o[k]>0){o[k]-=dt;if(k==='leaving'&&o[k]<=0&&o.served<o.need){o.cust=customer(o);o.sum=0;o.plate=[];orderStuck(o);}}
+  o.proj=o.proj.filter(p=>(p.t+=dt)<p.dur+.05);o.txt=o.txt.filter(q=>(q.t+=dt)<.9);if(S.run||S.pause>0){goalBar();skillBar();}}
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){step(dt);if(W>0)drawScene();}requestAnimationFrame(loop);}
-$('start').onclick=start;$('again').onclick=start;$('toTitle').onclick=()=>{$('over').hidden=true;$('title').hidden=false;idle();};
+$('start').onclick=start;$('again').onclick=start;$('toTitle').onclick=()=>{$('over').hidden=true;$('title').hidden=false;drawParty();idle();};
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(!$('title').hidden||!$('over').hidden)&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.run){S.run=false;S.paused=true;}else if(!document.hidden&&S&&S.paused){S.paused=false;S.run=true;}});
 addEventListener('resize',layout);
 // at rest the title sits over a monster battle in progress
 function idle(){S=newState();S.o.hp=Math.round(S.o.max*.45);S.o.left=11.4;S.keys=[8,6,2,5,1,7,3,4,1].map((v,i)=>({v,wob:false,c:(i*3+1)%COLS.length,m:i%3?'n':'o',l:(i%3)-1}));
-  board.style.gridTemplateColumns='repeat(3,auto)';layout();render(false);S.score=86;S.combo=5;hud();}
-$('titleBest').textContent=best?`ベスト ${best} 点`:'';idle();
+  board.style.gridTemplateColumns='repeat(3,auto)';layout();render(false);S.score=86;S.combo=5;S.chain=2;S.last=4;drawSkills();S.gauge=[60,40,25];hud();skillBar();}
+$('titleBest').textContent=best?`ベスト ${best} 点`:'';drawParty();idle();
 requestAnimationFrame(t=>{last=t;loop(t);});
 }
 </script>
